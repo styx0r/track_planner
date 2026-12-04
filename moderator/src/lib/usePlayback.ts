@@ -92,6 +92,21 @@ export function usePlayback(): UsePlaybackReturn {
     }
   }, []);
 
+  // Re-sync once a minute so a device clock that jumps (e.g. Raspberry Pi without RTC) gets corrected.
+  // Small changes are ignored: a new offset restarts beat/waveform animations, so jitter must not trigger it.
+  useEffect(() => {
+    if (!isConnected) return;
+    const id = setInterval(() => {
+      const socket = socketRef.current;
+      if (!socket?.connected) return;
+      performTimeSync(socket, 15, 100)
+        .then((result) => setSyncResult((prev) =>
+          prev && Math.abs(result.offset - prev.offset) < 50 ? prev : result))
+        .catch(() => { /* keep last offset */ });
+    }, 60_000);
+    return () => clearInterval(id);
+  }, [isConnected]);
+
   const connect = useCallback(() => {
     if (socketRef.current?.connected) return;
 
