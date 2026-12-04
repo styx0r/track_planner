@@ -147,8 +147,10 @@ function ModerationBody({ text }: { text: string }) {
 }
 
 export default function ModeratorPage() {
-  const { isConnected, isLoading, playbackState, performanceStartTime, connect } = usePlayback();
+  const { isConnected, isLoading, playbackState, performanceStartTime, syncResult, connect } = usePlayback();
   const now = useClock();
+  // Device clock may be wrong (e.g. Raspberry Pi without RTC) — display server time.
+  const serverNow = now + (syncResult?.offset ?? 0);
 
   useEffect(() => { connect(); }, [connect]);
 
@@ -233,9 +235,9 @@ export default function ModeratorPage() {
         <div />
         <div className={styles.footerRight}>
           <div className={styles.runtime}>
-            Laufzeit: {performanceStartTime ? formatElapsed(performanceStartTime, now) : '–'}
+            Laufzeit: {performanceStartTime ? formatElapsed(performanceStartTime, serverNow) : '–'}
           </div>
-          <div className={styles.clockTime}>{formatClock(now)}</div>
+          <div className={styles.clockTime}>{formatClock(serverNow)}</div>
         </div>
       </footer>
     </div>

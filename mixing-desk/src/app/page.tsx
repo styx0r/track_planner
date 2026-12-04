@@ -194,7 +194,7 @@ export default function MixingDeskPage() {
       {/* Top bar */}
       <div className={styles.topBar}>
         <div className={styles.topLeft}>
-          <div className={styles.clock}>{formatClock(now)}</div>
+          <div className={styles.clock}>{formatClock(now + (syncResult?.offset ?? 0))}</div>
           {cpuTemp.available && cpuTemp.celsius !== null && (
             <div
               className={`${styles.cpuTemp} ${

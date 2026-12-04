@@ -117,6 +117,7 @@ export default function ConductorPage() {
     playbackState,
     metronomeState,
     scheduledLocalStartTime,
+    syncResult,
     connect,
     play,
     stop,
@@ -126,6 +127,8 @@ export default function ConductorPage() {
   } = usePlayback();
 
   const now = useClock();
+  // Device clock may be wrong (e.g. Raspberry Pi without RTC) — display server time.
+  const serverNow = now + (syncResult?.offset ?? 0);
   const [localTrackDetails, setLocalTrackDetails] =
     useState<PlaylistTrackSummary | null>(null);
   const [aCapellaMetronomeStartTime, setACapellaMetronomeStartTime] = useState<
@@ -569,11 +572,11 @@ export default function ConductorPage() {
         <div className={styles.clock}>
           {playbackState.performanceStartTime && (
             <span className={styles.elapsed} suppressHydrationWarning>
-              Laufzeit: {formatElapsed(playbackState.performanceStartTime, now)}
+              Laufzeit: {formatElapsed(playbackState.performanceStartTime, serverNow)}
             </span>
           )}
           <span className={styles.clockTime} suppressHydrationWarning>
-            {formatClock(now)}
+            {formatClock(serverNow)}
           </span>
         </div>
       </footer>

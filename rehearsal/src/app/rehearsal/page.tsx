@@ -230,6 +230,7 @@ export default function RehearsalPage() {
     playbackState,
     scheduledLocalStartTime,
     countInStartTime,
+    syncResult,
     connect,
     play,
     playTrack,
@@ -559,7 +560,7 @@ export default function RehearsalPage() {
             <span className={styles.bpmValue}>{effectiveBpm}</span>
             <span className={styles.bpmLabel}>BPM</span>
           </div>
-          <span className={styles.clockTime} suppressHydrationWarning>{formatClock(now)}</span>
+          <span className={styles.clockTime} suppressHydrationWarning>{formatClock(now + (syncResult?.offset ?? 0))}</span>
         </div>
       </footer>
     </div>
